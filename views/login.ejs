@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>API Key Generator</h1>
+    </header>
+    <main>
+      <h2>Admin Login</h2>
+      <% if (error) { %>
+        <p class="error"><%= error %></p>
+      <% } %>
+      <form method="POST" action="/login">
+        <label>Username<br/><input name="username" /></label><br/>
+        <label>Password<br/><input name="password" type="password" /></label><br/>
+        <button type="submit">Login</button>
+      </form>
+      <p><a href="/register-admin">Register Admin</a> · <a href="/register-user">Register as User</a></p>
+    </main>
+  </body>
+</html>

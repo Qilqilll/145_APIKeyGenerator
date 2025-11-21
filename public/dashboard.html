@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-title">API Key Generator</div>
+      <nav class="site-nav">
+        <a class="nav-btn" href="/">Home</a>
+        <a class="nav-btn" href="/login.html">Login</a>
+        <a class="nav-btn" href="/register_admin.html">Register Admin</a>
+        <a class="nav-btn" href="/register_user.html">Register User</a>
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+      </nav>
+      <div class="header-actions"><a class="btn-ghost" href="/logout">Logout</a></div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Registered Users</h2>
+        <div id="users"></div>
+      </section>
+    </main>
+    <script src="/js/dashboard.js"></script>
+  </body>
+</html>

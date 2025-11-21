@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-title">API Key Generator</div>
+      <nav class="site-nav">
+        <a class="nav-btn" href="/">Home</a>
+        <a class="nav-btn" href="/login.html">Login</a>
+        <a class="nav-btn" href="/register_admin.html">Register Admin</a>
+        <a class="nav-btn" href="/register_user.html">Register User</a>
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Admin Login</h2>
+        <form id="loginForm">
+          <label>Email<br/><input id="email" name="email" type="email" required /></label>
+          <label>Password<br/><input id="password" name="password" type="password" required /></label>
+          <div class="actions">
+            <button class="primary" type="submit">Login</button>
+          </div>
+        </form>
+        <p class="small">Need an admin account? <a href="/register_admin.html">Register here</a>.</p>
+        <p id="msg" class="error"></p>
+      </section>
+    </main>
+    <script src="/js/login.js"></script>
+  </body>
+</html>
