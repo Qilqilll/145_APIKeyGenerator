@@ -123,3 +123,21 @@ app.get('/api/users', requireAdminApi, async (req, res) => {
     res.json({ users: rows });
   } finally { conn.release(); }
 });
+
+// API: delete user (admin)
+app.delete('/api/users/:id', requireAdminApi, async (req, res) => {
+  const id = req.params.id;
+  const conn = await pool.getConnection();
+  try {
+    await conn.query('DELETE FROM users WHERE id = ?', [id]);
+    res.json({ success: true });
+  } finally { conn.release(); }
+});
+
+const PORT = process.env.PORT || 3000;
+initDb().then(() => {
+  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+}).catch(err => {
+  console.error('Failed to initialize DB pool:', err);
+  process.exit(1);
+});
