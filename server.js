@@ -65,3 +65,32 @@ app.post('/api/admin/register', async (req, res) => {
     res.json({ success: true });
   } finally { conn.release(); }
 });
+
+
+// API: Admin login (creates session)
+app.post('/api/admin/login', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  const conn = await pool.getConnection();
+  try {
+    const [rows] = await conn.query('SELECT id, password_hash FROM admins WHERE email = ?', [email]);
+    if (!rows.length) return res.status(401).json({ error: 'Invalid credentials' });
+    const admin = rows[0];
+    const ok = await bcrypt.compare(password, admin.password_hash);
+    if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+    req.session.isAdmin = true;
+    req.session.adminId = admin.id;
+    req.session.adminUser = email;
+    res.json({ success: true });
+  } finally { conn.release(); }
+});
+
+app.get('/logout', (req, res) => {
+  req.session.destroy(() => res.redirect('/'));
+});
+
+// API: Get current admin info
+app.get('/api/admin/me', (req, res) => {
+  if (req.session && req.session.isAdmin) return res.json({ isAdmin: true, username: req.session.adminUser });
+  return res.json({ isAdmin: false });
+});
