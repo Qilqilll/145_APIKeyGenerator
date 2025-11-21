@@ -17,3 +17,51 @@ if (process.env.DB_PORT) {
   const p = parseInt(process.env.DB_PORT, 10);
   if (!isNaN(p)) DB_CONFIG.port = p;
 }
+
+let pool;
+async function initDb() {
+  pool = mysql.createPool({
+    host: DB_CONFIG.host,
+    user: DB_CONFIG.user,
+    password: DB_CONFIG.password,
+    database: DB_CONFIG.database,
+    port: DB_CONFIG.port || 3309,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+  });
+  // Note: tables should be created by running db/schema.sql before starting
+}
+
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.use(session({
+  secret: 'dev-secret-change-this',
+  resave: false,
+  saveUninitialized: false,
+}));
+
+function requireAdmin(req, res, next) {
+  if (req.session && req.session.isAdmin) return next();
+  return res.redirect('/login');
+}
+
+
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+// API: Admin register
+app.post('/api/admin/register', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  const conn = await pool.getConnection();
+  try {
+    const [rows] = await conn.query('SELECT id FROM admins WHERE email = ?', [email]);
+    if (rows.length) return res.status(400).json({ error: 'Email exists' });
+    const passwordHash = await bcrypt.hash(password, 10);
+    await conn.query('INSERT INTO admins (email, password_hash, created_at) VALUES (?, ?, NOW())', [email, passwordHash]);
+    res.json({ success: true });
+  } finally { conn.release(); }
+});
