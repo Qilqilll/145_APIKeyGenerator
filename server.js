@@ -94,3 +94,32 @@ app.get('/api/admin/me', (req, res) => {
   if (req.session && req.session.isAdmin) return res.json({ isAdmin: true, username: req.session.adminUser });
   return res.json({ isAdmin: false });
 });
+
+// API: User registration (returns api key in JSON)
+app.post('/api/users/register', async (req, res) => {
+  const { firstName, lastName, email } = req.body;
+  if (!firstName || !lastName || !email) return res.status(400).json({ error: 'First name, last name and email required' });
+  const conn = await pool.getConnection();
+  try {
+    const [exists] = await conn.query('SELECT id, api_key FROM users WHERE email = ?', [email]);
+    if (exists.length) return res.json({ apiKey: exists[0].api_key });
+    const apiKey = uuidv4();
+    await conn.query('INSERT INTO users (first_name, last_name, email, api_key, created_at) VALUES (?, ?, ?, ?, NOW())', [firstName, lastName, email, apiKey]);
+    res.json({ apiKey });
+  } finally { conn.release(); }
+});
+
+// Admin-only middleware for API
+function requireAdminApi(req, res, next) {
+  if (req.session && req.session.isAdmin) return next();
+  return res.status(401).json({ error: 'Unauthorized' });
+}
+
+// API: list users (admin)
+app.get('/api/users', requireAdminApi, async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    const [rows] = await conn.query('SELECT id, first_name, last_name, email, api_key, created_at FROM users ORDER BY created_at DESC');
+    res.json({ users: rows });
+  } finally { conn.release(); }
+});
